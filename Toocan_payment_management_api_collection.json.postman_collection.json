@@ -1,0 +1,452 @@
+{
+	"info": {
+		"_postman_id": "39440091-9eaf-4430-8f55-698450feac07",
+		"name": "Toocan_payment_management_api_collection.json",
+		"schema": "https://schema.getpostman.com/json/collection/v2.0.0/collection.json",
+		"_exporter_id": "14193185"
+	},
+	"item": [
+		{
+			"name": "api/v1/auth/register",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "formdata",
+					"formdata": [
+						{
+							"key": "name",
+							"value": "Abdullah Hawwas",
+							"type": "text"
+						},
+						{
+							"key": "email",
+							"value": "abdallahawwas9@gmail.com",
+							"type": "text"
+						},
+						{
+							"key": "password",
+							"value": "Test@1234",
+							"type": "text"
+						},
+						{
+							"key": "password_confirmation",
+							"value": "Test@1234",
+							"type": "text"
+						}
+					]
+				},
+				"url": "{{base_url}}/api/v1/auth/register"
+			},
+			"response": []
+		},
+		{
+			"name": "api/v1/auth/login",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/api/v1/auth/login"
+			},
+			"response": []
+		},
+		{
+			"name": "api/v1/auth/logout",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/api/v1/auth/logout"
+			},
+			"response": []
+		},
+		{
+			"name": "api/v1/auth/refresh",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/api/v1/auth/refresh"
+			},
+			"response": []
+		},
+		{
+			"name": "api/v1/auth/me",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": {
+						"token": "{{access_token}}"
+					}
+				},
+				"method": "GET",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/api/v1/auth/me"
+			},
+			"response": []
+		},
+		{
+			"name": "api/v1/orders",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": {
+						"token": "{{access_token}}"
+					}
+				},
+				"method": "GET",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/api/v1/orders"
+			},
+			"response": []
+		},
+		{
+			"name": "api/v1/orders",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": {
+						"token": "{{access_token}}"
+					}
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\"items\" : [\n        {\n            \"product_name\": \"Product 1\", \n            \"quantity\":3,\n            \"price\":10,\n            \"notes\":\"Notes for product 1\",\n            \"status\":\"\"\n        },\n        {\n            \"product_name\": \"Product 2\", \n            \"quantity\":1,\n            \"price\":13,\n            \"status\":\"\"\n        },\n        {\n            \"product_name\": \"Product 3\", \n            \"quantity\":2,\n            \"price\":15,\n            \"notes\":\"Notes for product 3\",\n            \"status\":\"\"\n        }\n    ]\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": "{{base_url}}/api/v1/orders"
+			},
+			"response": []
+		},
+		{
+			"name": "api/v1/orders/{order}",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": {
+						"token": "{{access_token}}"
+					}
+				},
+				"method": "GET",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/api/v1/orders/40"
+			},
+			"response": []
+		},
+		{
+			"name": "api/v1/orders/{order}",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": {
+						"token": "{{access_token}}"
+					}
+				},
+				"method": "PUT",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\"items\" : [\n        {\n            \"product_name\": \"Product 5\", \n            \"quantity\":3,\n            \"price\":10,\n            \"notes\":\"Notes for product 1\",\n            \"status\":\"\"\n        },\n        {\n            \"product_name\": \"Product 2\", \n            \"quantity\":1,\n            \"price\":13,\n            \"status\":\"\"\n        },\n        {\n            \"product_name\": \"Product 3\", \n            \"quantity\":2,\n            \"price\":15,\n            \"notes\":\"Notes for product 3\",\n            \"status\":\"\"\n        }\n    ]\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": "{{base_url}}/api/v1/orders/40"
+			},
+			"response": []
+		},
+		{
+			"name": "api/v1/orders/{order}",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": {
+						"token": "{{access_token}}"
+					}
+				},
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/api/v1/orders/40"
+			},
+			"response": []
+		},
+		{
+			"name": "api/v1/orders/{order}/confirm",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": {
+						"token": "{{access_token}}"
+					}
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/api/v1/orders/41/confirm"
+			},
+			"response": []
+		},
+		{
+			"name": "api/v1/orders/{order}/cancel",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": {
+						"token": "{{access_token}}"
+					}
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/api/v1/orders/41/cancel"
+			},
+			"response": []
+		},
+		{
+			"name": "api/v1/orders/{order}/payments",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": {
+						"token": "{{access_token}}"
+					}
+				},
+				"method": "GET",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/api/v1/orders/41/payments"
+			},
+			"response": []
+		},
+		{
+			"name": "api/v1/payments",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": {
+						"token": "{{access_token}}"
+					}
+				},
+				"method": "GET",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/api/v1/payments"
+			},
+			"response": []
+		},
+		{
+			"name": "api/v1/payments/process",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": {
+						"token": "{{access_token}}"
+					}
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"order_id\" : 41,\n    \"payment_method\": \"credit_card\",\n    \"card_number\": \"4111111111111111\",\n    \"expiry_month\": \"12\",\n    \"expiry_year\": \"2026\",\n    \"cvv\": \"123\",\n    \"card_holder_name\": \"Abdullah Hawwas\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": "{{base_url}}/api/v1/payments/process"
+			},
+			"response": []
+		},
+		{
+			"name": "api/v1/payments/methods",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": {
+						"token": "{{access_token}}"
+					}
+				},
+				"method": "GET",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/api/v1/payments/methods"
+			},
+			"response": []
+		},
+		{
+			"name": "api/v1/payments/{payment}",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": {
+						"token": "{{access_token}}"
+					}
+				},
+				"method": "GET",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/api/v1/payments/27"
+			},
+			"response": []
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost"
+		}
+	]
+}
