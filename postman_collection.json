@@ -1,0 +1,750 @@
+{
+	"info": {
+		"_postman_id": "payment-management-api",
+		"name": "Payment Management API",
+		"description": "A Laravel-based API for managing orders and payments with extensible payment gateway support.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8000/api/v1",
+			"type": "string"
+		},
+		{
+			"key": "token",
+			"value": "",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "Authentication",
+			"item": [
+				{
+					"name": "Register",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.data && jsonData.data.access_token) {",
+									"    pm.collectionVariables.set('token', jsonData.data.access_token);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"John Doe\",\n    \"email\": \"john@example.com\",\n    \"password\": \"password123\",\n    \"password_confirmation\": \"password123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/auth/register",
+							"host": ["{{base_url}}"],
+							"path": ["auth", "register"]
+						},
+						"description": "Register a new user account."
+					},
+					"response": [
+						{
+							"name": "Success",
+							"originalRequest": {
+								"method": "POST",
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"name\": \"John Doe\",\n    \"email\": \"john@example.com\",\n    \"password\": \"password123\",\n    \"password_confirmation\": \"password123\"\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/auth/register"
+								}
+							},
+							"status": "Created",
+							"code": 201,
+							"body": "{\n    \"success\": true,\n    \"message\": \"User registered successfully\",\n    \"data\": {\n        \"user\": {\n            \"id\": 1,\n            \"name\": \"John Doe\",\n            \"email\": \"john@example.com\"\n        },\n        \"access_token\": \"eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9...\",\n        \"token_type\": \"bearer\",\n        \"expires_in\": 3600\n    }\n}"
+						},
+						{
+							"name": "Validation Error",
+							"originalRequest": {
+								"method": "POST",
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"name\": \"\",\n    \"email\": \"invalid-email\",\n    \"password\": \"short\"\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/auth/register"
+								}
+							},
+							"status": "Unprocessable Entity",
+							"code": 422,
+							"body": "{\n    \"message\": \"The given data was invalid.\",\n    \"errors\": {\n        \"name\": [\"Name is required\"],\n        \"email\": [\"Please provide a valid email address\"],\n        \"password\": [\"Password must be at least 8 characters\"]\n    }\n}"
+						}
+					]
+				},
+				{
+					"name": "Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.data && jsonData.data.access_token) {",
+									"    pm.collectionVariables.set('token', jsonData.data.access_token);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"john@example.com\",\n    \"password\": \"password123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/auth/login",
+							"host": ["{{base_url}}"],
+							"path": ["auth", "login"]
+						},
+						"description": "Login with email and password to get JWT token."
+					},
+					"response": [
+						{
+							"name": "Success",
+							"status": "OK",
+							"code": 200,
+							"body": "{\n    \"success\": true,\n    \"message\": \"Login successful\",\n    \"data\": {\n        \"user\": {\n            \"id\": 1,\n            \"name\": \"John Doe\",\n            \"email\": \"john@example.com\"\n        },\n        \"access_token\": \"eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9...\",\n        \"token_type\": \"bearer\",\n        \"expires_in\": 3600\n    }\n}"
+						},
+						{
+							"name": "Invalid Credentials",
+							"status": "Unauthorized",
+							"code": 401,
+							"body": "{\n    \"success\": false,\n    \"message\": \"Invalid email or password\"\n}"
+						}
+					]
+				},
+				{
+					"name": "Get Current User",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/auth/me",
+							"host": ["{{base_url}}"],
+							"path": ["auth", "me"]
+						},
+						"description": "Get the currently authenticated user."
+					},
+					"response": []
+				},
+				{
+					"name": "Refresh Token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.data && jsonData.data.access_token) {",
+									"    pm.collectionVariables.set('token', jsonData.data.access_token);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/auth/refresh",
+							"host": ["{{base_url}}"],
+							"path": ["auth", "refresh"]
+						},
+						"description": "Refresh the JWT token."
+					},
+					"response": []
+				},
+				{
+					"name": "Logout",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/auth/logout",
+							"host": ["{{base_url}}"],
+							"path": ["auth", "logout"]
+						},
+						"description": "Logout and invalidate the JWT token."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Orders",
+			"item": [
+				{
+					"name": "List Orders",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/orders?status=&per_page=15&sort_by=created_at&sort_direction=desc",
+							"host": ["{{base_url}}"],
+							"path": ["orders"],
+							"query": [
+								{
+									"key": "status",
+									"value": "",
+									"description": "Filter by status: pending, confirmed, cancelled"
+								},
+								{
+									"key": "per_page",
+									"value": "15",
+									"description": "Items per page (max 100)"
+								},
+								{
+									"key": "sort_by",
+									"value": "created_at",
+									"description": "Sort field: created_at, total_amount, status"
+								},
+								{
+									"key": "sort_direction",
+									"value": "desc",
+									"description": "Sort direction: asc, desc"
+								}
+							]
+						},
+						"description": "List all orders for the authenticated user with optional filters."
+					},
+					"response": [
+						{
+							"name": "Success",
+							"status": "OK",
+							"code": 200,
+							"body": "{\n    \"success\": true,\n    \"data\": [\n        {\n            \"id\": 1,\n            \"user_id\": 1,\n            \"status\": \"pending\",\n            \"total_amount\": \"100.00\",\n            \"notes\": \"Test order\",\n            \"items\": [],\n            \"can_be_deleted\": true,\n            \"can_accept_payment\": false,\n            \"created_at\": \"2024-01-01T00:00:00+00:00\",\n            \"updated_at\": \"2024-01-01T00:00:00+00:00\"\n        }\n    ],\n    \"meta\": {\n        \"current_page\": 1,\n        \"last_page\": 1,\n        \"per_page\": 15,\n        \"total\": 1\n    }\n}"
+						}
+					]
+				},
+				{
+					"name": "Create Order",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"items\": [\n        {\n            \"product_name\": \"Product A\",\n            \"quantity\": 2,\n            \"price\": 25.00\n        },\n        {\n            \"product_name\": \"Product B\",\n            \"quantity\": 1,\n            \"price\": 50.00\n        }\n    ],\n    \"notes\": \"Please deliver before 5 PM\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/orders",
+							"host": ["{{base_url}}"],
+							"path": ["orders"]
+						},
+						"description": "Create a new order with items."
+					},
+					"response": [
+						{
+							"name": "Success",
+							"status": "Created",
+							"code": 201,
+							"body": "{\n    \"success\": true,\n    \"message\": \"Order created successfully\",\n    \"data\": {\n        \"id\": 1,\n        \"user_id\": 1,\n        \"status\": \"pending\",\n        \"total_amount\": \"100.00\",\n        \"notes\": \"Please deliver before 5 PM\",\n        \"items\": [\n            {\n                \"id\": 1,\n                \"product_name\": \"Product A\",\n                \"quantity\": 2,\n                \"price\": \"25.00\",\n                \"subtotal\": \"50.00\"\n            },\n            {\n                \"id\": 2,\n                \"product_name\": \"Product B\",\n                \"quantity\": 1,\n                \"price\": \"50.00\",\n                \"subtotal\": \"50.00\"\n            }\n        ],\n        \"can_be_deleted\": true,\n        \"can_accept_payment\": false,\n        \"created_at\": \"2024-01-01T00:00:00+00:00\",\n        \"updated_at\": \"2024-01-01T00:00:00+00:00\"\n    }\n}"
+						}
+					]
+				},
+				{
+					"name": "Get Order",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/orders/1",
+							"host": ["{{base_url}}"],
+							"path": ["orders", "1"]
+						},
+						"description": "Get a specific order by ID."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Order",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"notes\": \"Updated notes\",\n    \"items\": [\n        {\n            \"product_name\": \"New Product\",\n            \"quantity\": 3,\n            \"price\": 30.00\n        }\n    ]\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/orders/1",
+							"host": ["{{base_url}}"],
+							"path": ["orders", "1"]
+						},
+						"description": "Update an existing order."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Order",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/orders/1",
+							"host": ["{{base_url}}"],
+							"path": ["orders", "1"]
+						},
+						"description": "Delete an order (only if no payments are associated)."
+					},
+					"response": [
+						{
+							"name": "Success",
+							"status": "OK",
+							"code": 200,
+							"body": "{\n    \"success\": true,\n    \"message\": \"Order deleted successfully\"\n}"
+						},
+						{
+							"name": "Has Payments",
+							"status": "Unprocessable Entity",
+							"code": 422,
+							"body": "{\n    \"success\": false,\n    \"message\": \"Cannot delete order with associated payments\"\n}"
+						}
+					]
+				},
+				{
+					"name": "Confirm Order",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/orders/1/confirm",
+							"host": ["{{base_url}}"],
+							"path": ["orders", "1", "confirm"]
+						},
+						"description": "Confirm a pending order (required before processing payment)."
+					},
+					"response": []
+				},
+				{
+					"name": "Cancel Order",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/orders/1/cancel",
+							"host": ["{{base_url}}"],
+							"path": ["orders", "1", "cancel"]
+						},
+						"description": "Cancel an order (only if no payments are associated)."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Order Payments",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/orders/1/payments",
+							"host": ["{{base_url}}"],
+							"path": ["orders", "1", "payments"]
+						},
+						"description": "Get all payments for a specific order."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Payments",
+			"item": [
+				{
+					"name": "List Payments",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/payments?status=&payment_method=&order_id=&from_date=&to_date=&per_page=15",
+							"host": ["{{base_url}}"],
+							"path": ["payments"],
+							"query": [
+								{
+									"key": "status",
+									"value": "",
+									"description": "Filter by status: pending, successful, failed"
+								},
+								{
+									"key": "payment_method",
+									"value": "",
+									"description": "Filter by method: credit_card, paypal, stripe, bank_transfer"
+								},
+								{
+									"key": "order_id",
+									"value": "",
+									"description": "Filter by order ID"
+								},
+								{
+									"key": "from_date",
+									"value": "",
+									"description": "Filter from date (YYYY-MM-DD)"
+								},
+								{
+									"key": "to_date",
+									"value": "",
+									"description": "Filter to date (YYYY-MM-DD)"
+								},
+								{
+									"key": "per_page",
+									"value": "15",
+									"description": "Items per page (max 100)"
+								}
+							]
+						},
+						"description": "List all payments with optional filters."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Payment Methods",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/payments/methods",
+							"host": ["{{base_url}}"],
+							"path": ["payments", "methods"]
+						},
+						"description": "Get available payment methods."
+					},
+					"response": [
+						{
+							"name": "Success",
+							"status": "OK",
+							"code": 200,
+							"body": "{\n    \"success\": true,\n    \"data\": {\n        \"available_methods\": [\n            \"credit_card\",\n            \"paypal\",\n            \"stripe\",\n            \"bank_transfer\"\n        ],\n        \"configured_methods\": [\n            \"credit_card\",\n            \"paypal\",\n            \"stripe\",\n            \"bank_transfer\"\n        ]\n    }\n}"
+						}
+					]
+				},
+				{
+					"name": "Process Payment - Credit Card",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"order_id\": 1,\n    \"payment_method\": \"credit_card\",\n    \"card_number\": \"4111111111111111\",\n    \"expiry_month\": 12,\n    \"expiry_year\": 2025,\n    \"cvv\": \"123\",\n    \"card_holder_name\": \"John Doe\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/payments/process",
+							"host": ["{{base_url}}"],
+							"path": ["payments", "process"]
+						},
+						"description": "Process a credit card payment.\n\nTest scenarios:\n- Card ending in 0000: Simulates declined card\n- Card ending in 1111: Simulates pending verification\n- Any other valid card: Successful payment"
+					},
+					"response": [
+						{
+							"name": "Success",
+							"status": "OK",
+							"code": 200,
+							"body": "{\n    \"success\": true,\n    \"message\": \"Payment processed successfully\",\n    \"data\": {\n        \"id\": 1,\n        \"order_id\": 1,\n        \"amount\": \"100.00\",\n        \"status\": \"successful\",\n        \"payment_method\": \"credit_card\",\n        \"transaction_id\": \"CREDIT_CARD_abc123_1234567890\",\n        \"gateway_response\": {\n            \"card_last_four\": \"1111\",\n            \"card_brand\": \"visa\",\n            \"authorization_code\": \"ABC123\"\n        },\n        \"is_successful\": true,\n        \"is_pending\": false,\n        \"has_failed\": false\n    }\n}"
+						},
+						{
+							"name": "Card Declined",
+							"status": "Unprocessable Entity",
+							"code": 422,
+							"body": "{\n    \"success\": false,\n    \"message\": \"Payment failed\",\n    \"data\": {\n        \"id\": 1,\n        \"status\": \"failed\",\n        \"gateway_response\": {\n            \"error_code\": \"CARD_DECLINED\"\n        }\n    }\n}"
+						}
+					]
+				},
+				{
+					"name": "Process Payment - PayPal",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"order_id\": 1,\n    \"payment_method\": \"paypal\",\n    \"paypal_email\": \"customer@example.com\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/payments/process",
+							"host": ["{{base_url}}"],
+							"path": ["payments", "process"]
+						},
+						"description": "Process a PayPal payment.\n\nTest scenarios:\n- Email with 'fail@': Simulates failed payment\n- Email with 'pending@': Simulates pending approval\n- Any other email: Successful payment"
+					},
+					"response": []
+				},
+				{
+					"name": "Process Payment - Stripe",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"order_id\": 1,\n    \"payment_method\": \"stripe\",\n    \"stripe_token\": \"tok_visa\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/payments/process",
+							"host": ["{{base_url}}"],
+							"path": ["payments", "process"]
+						},
+						"description": "Process a Stripe payment.\n\nTest scenarios:\n- Token starting with 'tok_fail': Simulates failed payment\n- Token starting with 'tok_3ds': Simulates 3D Secure required\n- Any other token: Successful payment"
+					},
+					"response": []
+				},
+				{
+					"name": "Process Payment - Bank Transfer",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"order_id\": 1,\n    \"payment_method\": \"bank_transfer\",\n    \"bank_name\": \"Test Bank\",\n    \"account_number\": \"1234567890\",\n    \"account_holder_name\": \"John Doe\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/payments/process",
+							"host": ["{{base_url}}"],
+							"path": ["payments", "process"]
+						},
+						"description": "Initiate a bank transfer payment. Bank transfers are always pending until manually confirmed."
+					},
+					"response": [
+						{
+							"name": "Pending",
+							"status": "Accepted",
+							"code": 202,
+							"body": "{\n    \"success\": true,\n    \"message\": \"Payment is being processed\",\n    \"data\": {\n        \"id\": 1,\n        \"status\": \"pending\",\n        \"gateway_response\": {\n            \"transfer_reference\": \"BANK_TRANSFER_abc123\",\n            \"recipient_bank\": \"Sample Bank\",\n            \"recipient_account\": \"1234567890\",\n            \"instructions\": \"Please include the transfer reference in your payment description.\"\n        }\n    }\n}"
+						}
+					]
+				},
+				{
+					"name": "Get Payment",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/payments/1",
+							"host": ["{{base_url}}"],
+							"path": ["payments", "1"]
+						},
+						"description": "Get a specific payment by ID."
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}
+
