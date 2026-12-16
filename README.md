@@ -1,6 +1,8 @@
 # Payment Management API
 
-A Laravel-based RESTful API for managing orders and payments with an extensible payment gateway architecture using the Strategy Pattern.
+A Laravel REST API that demonstrates order state transitions and interchangeable payment gateways using the Strategy pattern. Payments are simulated; use test data only. This is not a production payment integration.
+
+Start with the [feature test that rejects payment on an unconfirmed order](tests/Feature/PaymentTest.php#L146), then explore the [Postman collection](postman_collection.json).
 
 ## Features
 
@@ -24,8 +26,8 @@ A Laravel-based RESTful API for managing orders and payments with an extensible 
 ### 1. Clone the repository
 
 ```bash
-git clone <repository-url>
-cd "Payment Management Api"
+git clone https://github.com/AbdallaHawwas/Payment-Managment-Api.git
+cd Payment-Managment-Api
 ```
 
 ### 2. Install dependencies
@@ -34,21 +36,29 @@ cd "Payment Management Api"
 composer install
 ```
 
-### 3. Environment setup
+### 3. Set up a local environment
+
+Enable PHP's SQLite driver (`pdo_sqlite`) for this example. Create a local database and a new `.env` file (leave your existing file untouched if you already have one):
 
 ```bash
-cp .env.example .env
-```
-
-Edit `.env` file and configure your database:
-
-```env
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=payment_management
-DB_USERNAME=root
-DB_PASSWORD=
+mkdir -p database
+touch database/database.sqlite
+if [ ! -f .env ]; then
+  (umask 077; cat > .env <<EOF
+APP_NAME="Payment Management API"
+APP_ENV=local
+APP_KEY=
+APP_DEBUG=true
+APP_URL=http://localhost:8000
+DB_CONNECTION=sqlite
+DB_DATABASE="$(pwd)/database/database.sqlite"
+CACHE_DRIVER=array
+SESSION_DRIVER=array
+QUEUE_CONNECTION=sync
+JWT_SECRET=
+EOF
+  )
+fi
 ```
 
 ### 4. Generate application key
@@ -411,7 +421,7 @@ Configure JWT settings in `config/jwt.php`:
 
 ### Payment Gateway Credentials
 
-Add your payment gateway credentials to `.env`:
+The local demo simulates gateway behavior. Do not provide live credentials or real payment details.
 
 ```env
 # Stripe
